@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel da loja Delta</title>
+<meta name="claude:search" content="Painel de TV da loja no TikTok Shop, para ficar ligado o dia todo: vendas de hoje em número grande, meta do dia, vendas por hora contra ontem, quem está em live agora, com foto, nome, tempo no ar e vendas, anúncios mais vendidos com foto e capas dos vídeos que mais vendem. Tela cheia preta, limpa, com cartões grafite e destaque verde-água. Também chamado de telão, dashboard da loja ou monitor de lives.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=TikTok+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#08090a;--pan:#151718;--btn:#25282a;--ink:#f4f5f5;--mut:#9a9fa2;--line:#26292b;--teal:#25d9d3;--red:#fe2c55;--red2:#ff6f8b;--gap:14px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(46% 460px at 24% -110px,#6b1027,transparent) no-repeat,radial-gradient(46% 440px at 74% -120px,#0c4a4c,transparent) no-repeat,var(--bg);color:var(--ink);font:1rem/1.35 'TikTok Sans',Inter,'Segoe UI',system-ui,sans-serif;overflow-x:clip}
+h1,h2{margin:0;font-size:1.1rem;font-weight:600}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 1em;border:0;border-radius:8px;background:var(--btn);cursor:pointer}
+button:hover{background:#34383b}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.mut{color:var(--mut)}
+.corta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+#tela{display:grid;gap:var(--gap);padding:14px 16px 20px;grid-template-columns:minmax(0,1fr)}
+section{background:var(--pan);border-radius:14px;padding:1.2rem 1.3rem;display:flex;flex-direction:column;gap:1rem}
+.cab{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}.cab h2{margin-right:auto}
+@media(min-width:700px) and (max-width:1099px){#tela{grid-template-columns:repeat(2,minmax(0,1fr))}header,#aviso,#hero,#grafico,#produtos,#videos{grid-column:1/-1}}
+@media(min-width:1100px){
+ html{font-size:clamp(13px,min(.84vw,1.5vh),42px)}
+ #tela{--gap:1rem;height:100vh;min-height:720px;padding:1.1rem 1.4rem 1.4rem;grid-template-columns:minmax(0,1.02fr) minmax(0,2fr) minmax(0,1.02fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"h h h" "l t m" "l g m" "l p v"}
+ header{grid-area:h}#aviso{grid-column:1/-1}#lives{grid-area:l}#hero{grid-area:t}#grafico{grid-area:g}#metricas{grid-area:m}#produtos{grid-area:p}#videos{grid-area:v}
+ button{min-height:2.4rem}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main id="tela">
+
+<style>
+header{display:flex;align-items:center;gap:.6rem 1.3rem;flex-wrap:wrap}
+h1{font-size:1.35rem;font-weight:800;letter-spacing:.01em;margin-right:auto}
+h1 span{font-weight:400;color:var(--mut);margin-left:.5em}
+#estado::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#e8a33d;margin-right:.55em}
+#estado.vivo::before{background:var(--teal);animation:p 1.8s infinite}
+@keyframes p{50%{opacity:.25}}
+#hora{font-size:1.35rem}
+#aviso{background:var(--pan);border-radius:14px;padding:3rem 1.2rem;text-align:center;font-size:1.1rem}
+</style>
+<header>
+ <h1>Delta Ecom<span id="data"></span></h1>
+ <div id="estado" class="mut" role="status">Carregando</div>
+ <div id="hora" class="n" aria-label="Horário de Brasília"></div>
+ <button id="cheia" type="button">Tela cheia</button>
+</header>
+<div id="aviso" hidden></div>
+
+<style>
+#hero{display:flex;flex-direction:column;align-items:center;gap:.55rem;padding:.2rem 0 .7rem;text-align:center}
+#gmv{font-size:clamp(2.7rem,12vw,5.4rem);font-weight:700;line-height:1;letter-spacing:-.025em}
+#gmv small{font-size:.38em;font-weight:500;color:var(--mut);margin-right:.3em;letter-spacing:0;vertical-align:.18em}
+#comp b{font-weight:600}#comp .sobe{color:var(--teal)}#comp .cai{color:var(--red2)}
+.meta{display:flex;align-items:center;justify-content:center;gap:.5rem 1rem;flex-wrap:wrap;width:min(100%,40rem)}
+.trilho{height:.45rem;border-radius:99px;background:var(--btn);overflow:hidden}
+.trilho i{display:block;height:100%;border-radius:99px;background:var(--teal);transition:width .8s}
+.meta .trilho{flex:1 1 10rem}.meta .trilho i{background:linear-gradient(90deg,var(--red),#ff5f7e)}
+#fmeta{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;justify-content:center}
+#fmeta input{width:12rem;min-height:44px;padding:0 .9rem;font-size:max(16px,1rem);border:1px solid #474c4f;border-radius:8px;background:var(--bg)}
+#fmeta .ok{background:var(--teal);color:#00201f;font-weight:600}
+</style>
+<div id="hero">
+ <div id="rot" class="mut">Vendas de hoje</div>
+ <div id="gmv" class="n"></div>
+ <div id="comp" class="mut"></div>
+ <div class="meta"><div id="tmeta-b" class="trilho" hidden><i id="bmeta"></i></div><span id="tmeta" class="mut" hidden></span><button id="bt-meta" type="button">Definir meta do dia</button></div>
+ <form id="fmeta" hidden><label for="meta">Meta do dia em R$</label><input id="meta" inputmode="numeric" autocomplete="off" placeholder="400.000"><button class="ok" type="submit">Salvar</button><span id="emeta" role="status"></span></form>
+</div>
+
+<style>
+#lives{padding-right:.8rem}
+#lives .cab{padding-right:.5rem}
+#nar{display:flex;align-items:baseline;gap:.45em;font-size:1.1rem}
+#nar b{font-size:2.1rem;font-weight:700;line-height:1}
+#nar i{font-style:normal;font-weight:700;font-size:.85rem;letter-spacing:.03em;background:var(--red);color:#fff;border-radius:5px;padding:.2em .5em;align-self:center;margin-right:.15em}
+.abas{display:flex;background:var(--btn);border-radius:8px;padding:3px}
+.abas button{min-height:38px;background:none;border-radius:6px;padding:0 .8em;color:var(--mut)}
+.abas [aria-pressed=true]{background:#43474a;color:var(--ink)}
+@media(min-width:1100px){.abas button{min-height:2rem}}
+.lista{list-style:none;margin:0;padding:0 .5rem 0 0;overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:#3a3f42 transparent}
+#llive .g{padding:1.1rem 0 .35rem;color:var(--mut);font-size:.95rem}#llive .g:first-child{padding-top:0}
+#llive .l{display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto;gap:0 .8rem;align-items:center;padding:.6rem 0}
+.av{grid-row:1/3;width:3.2rem;height:3.2rem;border-radius:50%;background:var(--btn);color:var(--mut);display:grid;place-items:center;font-weight:600;text-transform:uppercase;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.l .quem a{font-weight:600}
+.vende .av{background:#3d1520;color:#ffd5dd;box-shadow:0 0 0 2px var(--pan),0 0 0 4px var(--red)}
+#llive{padding-left:4px}
+.l .v{font-size:1.15rem;text-align:right}
+.l .d{text-align:right;font-weight:400}
+.l .s{font-size:.95rem}
+@media(max-width:1099px){#llive{max-height:520px}}
+</style>
+<section id="lives">
+ <div class="cab"><h2 id="nar"></h2><div class="abas" role="group" aria-label="Escolher lives"><button id="a-ar" type="button" aria-pressed="true">No ar</button><button id="a-fim" type="button" aria-pressed="false">Encerradas</button></div></div>
+ <ol id="llive" class="lista"></ol>
+</section>
+
+<style>
+#graf{position:relative;flex:1;min-height:240px}
+#graf svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#graf text{font:400 .9rem 'TikTok Sans',Inter,system-ui,sans-serif;fill:var(--mut)}
+.leg{display:flex;gap:.3rem 1.2rem}
+.leg span::before{content:"";display:inline-block;width:1.1em;height:3px;border-radius:2px;background:var(--teal);vertical-align:middle;margin-right:.5em}
+.leg .o::before{background:#6d7376}
+#dica{position:absolute;pointer-events:none;background:#2b2f31;border-radius:8px;padding:.55rem .85rem;white-space:nowrap;box-shadow:0 6px 20px #000a}
+#tab{flex:1;overflow:auto;max-height:340px}
+#tab table{width:100%;border-collapse:collapse}#tab :is(td,th){padding:.35rem .5rem;text-align:right;border-bottom:1px solid var(--line);font-weight:400}#tab :is(td,th):first-child{text-align:left}
+@media(min-width:1100px){#graf{min-height:0}#tab{max-height:none}}
+</style>
+<section id="grafico">
+ <div class="cab"><h2>Vendas por hora</h2><div class="leg mut"><span>Hoje</span><span class="o">Ontem</span></div><button id="bt-tab" type="button">Tabela</button></div>
+ <div id="graf"><svg role="img" aria-label="Vendas por hora, hoje e ontem"></svg><div id="dica" hidden></div></div>
+ <div id="tab" hidden></div>
+</section>
+
+<style>
+#kpis{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem 1rem;margin:0;flex:1.2;align-content:space-evenly}
+#kpis dt{color:var(--mut)}
+#kpis dd{margin:.2rem 0 0;font-size:1.75rem;line-height:1.15}
+#orig{display:flex;flex-direction:column;gap:1.1rem;flex:1;justify-content:space-evenly;border-top:1px solid var(--line);padding-top:1.1rem}
+.par{display:flex;justify-content:space-between;gap:.8rem;align-items:baseline;margin-bottom:.5rem}
+</style>
+<section id="metricas"><h2>Resumo do dia</h2><dl id="kpis"></dl><div id="orig"></div></section>
+
+<style>
+.setas{display:flex;gap:.4rem}.setas button{width:44px;padding:0;font-size:1.3rem;line-height:1}
+@media(min-width:1100px){.setas button{width:2.4rem}}
+.gal{--q:5;--v:1rem;list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--q) - 1)*var(--v))/var(--q));gap:var(--v);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal li{scroll-snap-align:start;display:flex;flex-direction:column;gap:.2rem}
+.foto{position:relative;border-radius:10px;overflow:hidden;background:var(--btn);margin-bottom:.5rem;aspect-ratio:1}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.val{display:flex;justify-content:space-between;align-items:baseline;gap:.4rem}.val .mut{font-weight:400;font-size:.95rem}
+.gal .v{font-size:1.25rem}
+.gal .nome{line-height:1.3;height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.97rem}
+#galv{--q:3}#galv .foto{aspect-ratio:3/4}
+@media(min-width:1100px){#galv .foto{aspect-ratio:auto;height:calc(var(--lado,11rem) + 2.6*.97rem - 1.3rem)}}
+@media(max-width:699px){.gal{--q:2.2}#galv{--q:2.4}}
+</style>
+<section id="produtos">
+ <div class="cab"><h2>Anúncios que mais vendem hoje</h2><span id="semest" class="mut"></span><div class="setas"><button type="button" data-g="galp" data-d="-1" aria-label="Anúncios anteriores">‹</button><button type="button" data-g="galp" data-d="1" aria-label="Próximos anúncios">›</button></div></div>
+ <ol id="galp" class="gal"></ol>
+</section>
+
+<section id="videos">
+ <div class="cab"><h2>Vídeos <span id="pvid" class="mut" style="font-weight:400"></span></h2><div class="setas"><button type="button" data-g="galv" data-d="-1" aria-label="Vídeos anteriores">‹</button><button type="button" data-g="galv" data-d="1" aria-label="Próximos vídeos">›</button></div></div>
+ <ol id="galv" class="gal"></ol>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),TZ='America/Sao_Paulo';
+const el=(t,c,x,...f)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;e.append(...f);return e};
+const nf=(n,d=0)=>(+n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const rs=(n,d=0)=>'R$ '+nf(n,d);
+const curto=n=>n>=1e6?'R$ '+nf(n/1e6,2)+' mi':n>=1e4?'R$ '+nf(n/1e3,n<1e5?1:0)+' mil':rs(n);
+const gente=n=>n>=1e4?nf(n/1e3)+' mil':nf(n);
+const pc=n=>nf(n*100)+'%';
+const quando=(ms,o)=>new Date(ms).toLocaleString('pt-BR',{timeZone:TZ,...o});
+const HM={hour:'2-digit',minute:'2-digit'};
+const dur=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h'+String(m).padStart(2,'0'):m+' min'};
+const hh=h=>String(h).padStart(2,'0')+'h';
+const soma=(a,f)=>a.reduce((s,x)=>s+ +f(x),0);
+const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let D=null,meta=0,banco=null,mostrado=0,aba='ar',FOT={};
+const t0=()=>Date.parse(D.atualizado),fresco=()=>!!D.auto&&Date.now()-t0()<3e5,ref=()=>fresco()?Date.now():t0();
+
+function total(v){ // conta do valor antigo ao novo quando chega atualização
+  const de=mostrado,ini=performance.now(),b=$('gmv');mostrado=v;
+  const põe=n=>b.replaceChildren(el('small','','R$'),nf(Math.floor(n)));
+  if(!de||de===v||calmo())return põe(v);
+  const anda=t=>{const k=Math.min(1,Math.max(0,(t-ini)/1200));põe(de+(v-de)*(1-(1-k)**3));if(k<1)requestAnimationFrame(anda)};requestAnimationFrame(anda);
+}
+function estado(){
+  $('hora').textContent=quando(Date.now(),HM);
+  if(!D)return;
+  const hoje=quando(t0(),{dateStyle:'short'})===quando(Date.now(),{dateStyle:'short'});
+  $('estado').className=fresco()?'vivo':'mut';
+  $('estado').textContent=fresco()?'Ao vivo':'Atualizado às '+quando(t0(),HM)+(hoje?'':' de '+quando(t0(),{day:'2-digit',month:'2-digit'}))+(D.cada&&Date.now()-t0()<(D.cada*2+5)*6e4?', a cada '+D.cada+' min':'');
+  $('rot').textContent=hoje?'Vendas de hoje':'Vendas de '+D.dia.slice(8)+'/'+D.dia.slice(5,7);
+}
+function pintaMeta(){
+  if(!D)return;const p=meta?D.total/meta:0;
+  $('tmeta-b').hidden=$('tmeta').hidden=!meta;
+  $('bmeta').style.width=Math.min(100,p*100)+'%';
+  $('tmeta').textContent=pc(p)+' da meta de '+curto(meta)+(p<1?', faltam '+curto(meta-D.total):', batida');
+  $('bt-meta').textContent=meta?'Mudar':'Definir meta do dia';
+}
+const nome=u=>{const n=FOT.n&&FOT.n[u];return typeof n==='string'&&n.trim()?n.trim():''};
+const rosto=u=>{const s=el('span','av'),f=FOT.f&&FOT.f[u];if(typeof f==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f)){const i=el('img');i.alt='';i.src=f;s.append(i)}else s.textContent=(nome(u)||u)[0];return s};
+const quem=x=>{const a=el('a','',nome(x.u)||'@'+x.u);a.href='https://www.tiktok.com/@'+encodeURIComponent(x.u)+(x.fim?'':'/live');a.target='_blank';a.rel='noopener';if(x.t)a.title=x.t;return a};
+function lives(){
+  const ar=aba==='ar',ord=(x,y)=>y.gmv-x.gmv||(y.vis||0)-(x.vis||0);
+  const linha=x=>el('li','l'+(x.gmv>0?' vende':''),'',rosto(x.u),el('div','corta quem','',quem(x)),el('span','n v',x.gmv>0?rs(x.gmv):''),el('div','s mut corta',(nome(x.u)?'@'+x.u+' · ':'')+(+x.vis?gente(x.vis)+' visualizações':'ninguém assistindo')),el('span','s n mut d',ar?dur(ref()/1000-x.ini):'acabou '+quando(x.fim*1000,HM)));
+  $('nar').replaceChildren(el('i','','LIVE'),el('b','n',nf(D.nAr||D.noAr.length)),fresco()?'no ar agora':'no ar às '+quando(t0(),HM));
+  const grupos=ar?[['Vendendo, total desde o início da live',D.noAr.filter(x=>x.gmv>0)],['No ar, ainda sem venda',D.noAr.filter(x=>!(x.gmv>0)&&+x.vis)],['No ar, sem audiência',D.noAr.filter(x=>!(x.gmv>0)&&!+x.vis)]]:[['Acabaram e venderam, de '+nf(D.livesDia)+' lives no dia',D.encerradas]];
+  const li=grupos.filter(g=>g[1].length).flatMap(([t,a])=>[el('li','g',t),...[...a].sort(ord).map(linha)]);
+  const resto=ar?(D.nAr||0)-D.noAr.length:0;if(resto>0)li.push(el('li','g','e mais '+nf(resto)+' no ar, sem venda e com menos audiência'));
+  $('llive').replaceChildren(...(li.length?li:[el('li','g',ar?'Ninguém ao vivo':'Nenhuma ainda')]));
+}
+function foto(p){const f=el('div','foto');if(/^fotos\/[\w-]+\.jpg$/.test(p.foto||'')){const i=el('img');i.alt='';i.loading='lazy';i.src=p.foto;f.append(i)}return f}
+const valor=(v,k)=>el('div','val','',el('span','n v',rs(v)),el('span','n mut',k+1+'º'));
+function pinta(){
+  $('aviso').hidden=!!D;for(const s of document.querySelectorAll('#tela section,#hero'))s.hidden=!D;
+  if(!D)return;
+  $('data').textContent=new Date(D.dia+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  total(+D.total);pintaMeta();estado();lives();
+  const[H,M]=quando(t0(),HM).split(':').map(Number),ate=soma(D.ontem,x=>x.h<H?x.v:x.h===H?x.v*M/60:0),g=ate?D.total/ate-1:0;
+  $('comp').replaceChildren(...(ate?[el('b',g>=0?'sobe':'cai',(g>=0?'▲ ':'▼ ')+pc(Math.abs(g))),' em relação a ontem no mesmo horário']:[]));$('comp').title='Ontem até este horário: '+curto(ate);
+  $('kpis').replaceChildren(...[['Pedidos',nf(D.pedidos)],['Itens',nf(D.itens)],['Clientes',nf(D.clientes)],['Visitantes',nf(D.visitantes)],['Ticket médio',rs(D.pedidos?D.total/D.pedidos:0,2)],['Ontem, total',curto(soma(D.ontem,x=>x.v))]].map(([r,v])=>el('div','','',el('dt','',r),el('dd','n',v))));
+  $('orig').replaceChildren(...[['Lives',D.origem.live],['Vídeos',D.origem.video],['Cartão do produto',D.origem.cartao]].sort((a,b)=>b[1]-a[1]).map(([r,v])=>{const i=el('i');i.style.width=v/D.total*100+'%';return el('div','','',el('div','par','',el('span','',r,el('span','mut',' '+pc(v/D.total))),el('span','n',rs(v))),el('div','trilho','',i))}));
+  $('semest').textContent=D.semEstoque?nf(D.semEstoque)+' SKUs sem estoque na loja':'';
+  $('galp').replaceChildren(...D.produtos.map((p,k)=>{const l=el('li','','',foto(p),valor(p.gmv,k),el('span','mut',nf(p.ped)+(p.ped==1?' pedido':' pedidos')),el('span','nome',p.n));l.title='Em lives '+rs(p.live)+', em vídeos '+rs(p.video);return l}));
+  $('pvid').textContent=D.videosPeriodo||'';
+  $('galv').replaceChildren(...(D.videos||[]).map((x,k)=>{const l=el('li','','',foto(x),valor(x.gmv,k),el('span','mut corta','@'+x.u));l.title=x.t||'';return l}));
+  graf();tabela();lado();
+}
+function tabela(){
+  const t=el('table'),v=(a,h)=>{const x=a.find(y=>y.h===h);return x?rs(x.v,2):'-'};
+  t.append(el('tr','mut','',el('th','','Hora'),el('th','','Hoje'),el('th','','Ontem')),...D.ontem.map(x=>el('tr','','',el('td','',hh(x.h)),el('td','n',v(D.hoje,x.h)),el('td','n',v(D.ontem,x.h)))));
+  $('tab').replaceChildren(t);
+}
+const lado=()=>{const f=$('galp').querySelector('.foto');if(f)$('galv').style.setProperty('--lado',f.clientHeight+'px')}; // capas na mesma altura dos anúncios
+let X=null;
+function suave(q){ // curva suave que não passa dos pontos (monotônica)
+  const n=q.length;if(!n)return'';if(n<3)return q.map((p,i)=>(i?'L':'M')+p).join('');
+  const d=[],m=[];for(let i=0;i<n-1;i++)d.push((q[i+1][1]-q[i][1])/(q[i+1][0]-q[i][0]));
+  for(let i=0;i<n;i++)m.push(i===0?d[0]:i===n-1?d[n-2]:d[i-1]*d[i]<=0?0:2*d[i-1]*d[i]/(d[i-1]+d[i]));
+  let s='M'+q[0];for(let i=0;i<n-1;i++){const k=(q[i+1][0]-q[i][0])/3;s+=`C${q[i][0]+k} ${q[i][1]+m[i]*k} ${q[i+1][0]-k} ${q[i+1][1]-m[i+1]*k} ${q[i+1]}`}return s}
+function graf(){
+  const g=$('graf'),s=g.querySelector('svg'),W=g.clientWidth,H=g.clientHeight;if(!D||!W||!H)return;
+  const f=parseFloat(getComputedStyle(document.documentElement).fontSize),L=f*3.7,R=f*.8,T=f*.6,B=f*1.9,hj=D.hoje,on=D.ontem;
+  const mx=Math.max(1,...hj.map(p=>+p.v),...on.map(p=>+p.v)),passo=[500,1e3,2e3,5e3,1e4,2e4,5e4,1e5,2e5].find(p=>mx/p<=4)||5e5,top=Math.ceil(mx/passo)*passo;
+  const x=h=>L+(W-L-R)*h/23,y=v=>T+(H-T-B)*(1-v/top),pt=a=>a.map(p=>[x(+p.h),y(+p.v)]);X={x,y,W,H,L,R};
+  let h='<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25d9d3" stop-opacity=".28"/><stop offset="1" stop-color="#25d9d3" stop-opacity="0"/></linearGradient></defs>';
+  for(let v=0;v<=top;v+=passo)h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#232628"/><text x="${L-f*.6}" y="${y(v)+f*.3}" text-anchor="end">${v>=1e3?nf(v/1e3)+' mil':v}</text>`;
+  for(let i=0;i<24;i+=W<520?6:3)h+=`<text x="${x(i)}" y="${H-f*.3}" text-anchor="middle">${hh(i)}</text>`;
+  if(on.length)h+=`<path d="${suave(pt(on))}" fill="none" stroke="#6d7376" stroke-width="2"/>`;
+  if(hj.length){const q=pt(hj),u=q.at(-1),feito=q.length>1?q.slice(0,-1):q; // a hora em andamento ainda não fechou: ponto separado
+    h+=`<path d="${suave(feito)}L${feito.at(-1)[0]} ${y(0)}L${q[0][0]} ${y(0)}Z" fill="url(#gr)"/><path d="${suave(feito)}" fill="none" stroke="#25d9d3" stroke-width="3" stroke-linecap="round"/>`+`<circle cx="${u[0]}" cy="${u[1]}" r="4.5" fill="#151718" stroke="#25d9d3" stroke-width="2.5"/><text x="${u[0]+(hj.at(-1).h>17?-1:1)*f*.8}" y="${u[1]+f*.3}" text-anchor="${hj.at(-1).h>17?'end':'start'}" style="fill:#f4f5f5;paint-order:stroke;stroke:#151718;stroke-width:5px">${hh(+hj.at(-1).h)} até agora, ${curto(+hj.at(-1).v)}</text>`}
+  h+='<g id="mira"></g>';s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h;$('dica').hidden=true;
+}
+$('graf').addEventListener('pointermove',e=>{
+  if(!X)return;const r=$('graf').getBoundingClientRect(),h=Math.max(0,Math.min(23,Math.round((e.clientX-r.left-X.L)/(X.W-X.L-X.R)*23))),d=$('dica');
+  const a=D.hoje.find(p=>p.h===h),o=D.ontem.find(p=>p.h===h),px=X.x(h),u=D.hoje.at(-1);
+  $('mira').innerHTML=`<line x1="${px}" x2="${px}" y1="0" y2="${X.H}" stroke="#5b6164"/>`+(o?`<circle cx="${px}" cy="${X.y(+o.v)}" r="4.5" fill="#9a9fa2"/>`:'')+(a?`<circle cx="${px}" cy="${X.y(+a.v)}" r="5" fill="#25d9d3"/>`:'');
+  d.hidden=false;d.replaceChildren(el('div','mut',hh(h)+' às '+hh((h+1)%24)+(u&&u.h===h?', hora em andamento':'')),...(a?[el('div','n','Hoje '+rs(a.v,2))]:[]),...(o?[el('div','n mut','Ontem '+rs(o.v,2))]:[]));
+  d.style.left=Math.min(r.width-d.offsetWidth-4,Math.max(4,px+(px>r.width/2?-d.offsetWidth-14:14)))+'px';d.style.top='4px';
+});
+$('graf').addEventListener('pointerleave',()=>{$('dica').hidden=true;const m=$('mira');if(m)m.innerHTML=''});
+const ro=new ResizeObserver(()=>{graf();lado()});ro.observe($('graf'));ro.observe($('galp'));
+
+const passa=(g,d,volta)=>{const l=$(g),fim=l.scrollLeft+l.clientWidth>=l.scrollWidth-8;l.scrollTo({left:d>0&&fim&&volta?0:l.scrollLeft+d*l.clientWidth})};
+for(const b of document.querySelectorAll('.setas button'))b.onclick=()=>passa(b.dataset.g,+b.dataset.d,true);
+for(const k of['ar','fim'])$('a-'+k).onclick=()=>{aba=k;for(const j of['ar','fim'])$('a-'+j).setAttribute('aria-pressed',j===k);lives();$('llive').scrollTop=0};
+$('bt-tab').onclick=e=>{const v=$('tab').hidden;$('tab').hidden=!v;$('graf').hidden=v;e.target.textContent=v?'Gráfico':'Tabela'};
+$('bt-meta').onclick=()=>{const f=$('fmeta');f.hidden=!f.hidden;$('emeta').textContent='';if(!f.hidden){$('meta').value=meta?nf(meta):'';$('meta').focus()}};
+$('fmeta').onsubmit=async e=>{e.preventDefault();const v=+$('meta').value.replace(/,\d*$/,'').replace(/\D/g,'');
+  if(!v)return $('emeta').textContent='Digite um valor, por exemplo 400.000';
+  try{if(banco)await banco.doc('painel/meta').set({dia:v});meta=v;pintaMeta();$('fmeta').hidden=true}catch{$('emeta').textContent='Não salvou. Só o dono ou um editor muda a meta.'}};
+$('cheia').onclick=()=>{navigator.wakeLock?.request('screen').catch(()=>{});document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})};
+
+// Na TV ninguém mexe: lives e fotos passam sozinhas, e param com o mouse em cima
+setInterval(()=>{if(innerWidth<1100||!D)return;
+  const l=$('llive');if(!l.matches(':hover,:focus-within')&&l.scrollHeight>l.clientHeight+4)l.scrollTo({top:l.scrollTop+l.clientHeight>=l.scrollHeight-4?0:l.scrollTop+l.clientHeight*.8,behavior:calmo()?'auto':'smooth'});
+  for(const g of['galp','galv'])if(!$(g).closest('section').matches(':hover,:focus-within'))passa(g,1,true)},10000);
+setInterval(()=>{estado();pintaMeta();if(D&&!$('llive').matches(':focus-within')){const t=$('llive').scrollTop;lives();$('llive').scrollTop=t}},30000);estado();
+
+const aviso=t=>{if(!D){$('aviso').textContent=t;$('estado').textContent='Sem números'}};
+const recebe=d=>{if(d&&d.hoje&&d.noAr){D=d;pinta()}};
+const FONTE=location.hostname.endsWith('github.io')?'https://raw.githubusercontent.com/deltaoficialecom-ops/painel-delta/dados/':''; // no GitHub os números vêm da branch dados
+async function liga(){
+  if(!window.claude?.use){ // no servidor próprio: lê o arquivo que o coletor grava
+    const puxa=()=>fetch(FONTE+'dados.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.meta)meta=+j.meta;recebe(j)}).catch(()=>aviso('Ainda não chegaram números do coletor.'));
+    const fotos=()=>fetch(FONTE+'fotos.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{FOT=j&&typeof j==='object'?j:{};if(D)lives()}).catch(()=>{});
+    puxa();fotos();setInterval(puxa,60000);setInterval(fotos,300000);return}
+  const t=setTimeout(()=>aviso('Os números ainda não carregaram. Entre na sua conta do Claude para ver o painel.'),10000);
+  banco=await window.claude.use('db');
+  if(!banco){clearTimeout(t);return aviso('Entre na sua conta do Claude para ver os números deste painel.')}
+  banco.doc('painel/atual').onSnapshot(s=>{clearTimeout(t);s.exists?recebe(s.data()):aviso('Nenhum número gravado ainda.')},()=>{clearTimeout(t);aviso('Não deu para ler os números agora.')});
+  banco.doc('painel/meta').onSnapshot(s=>{meta=s.exists?+s.data().dia||0:0;pintaMeta()},()=>{});
+  banco.doc('painel/fotos').onSnapshot(s=>{const d=s.exists?s.data():null;FOT=d&&typeof d==='object'?d:{};if(D){const t=$('llive').scrollTop;lives();$('llive').scrollTop=t}},()=>{});
+}
+const q=window.claude?.hot;
+q?.snapshot?.(()=>({v:$('meta').value,o:!$('fmeta').hidden}));
+const volta=d=>{if(d?.o){$('fmeta').hidden=false;$('meta').value=d.v||''}};
+q?.ready?q.ready(volta):volta(q?.data);
+pinta();$('aviso').textContent='Carregando os números da loja';liga();
+}
+</script>
+</body>
+</html>
