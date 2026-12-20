@@ -266,7 +266,7 @@ function pinta(){
   $('galv').replaceChildren(...(D.videos||[]).map((x,k)=>{const l=el('li','','',foto(x),valor(x.gmv,k),el('span','mut corta','@'+x.u));l.title=x.t||'';return l}));
   graf();tabela();lado();if(vista==='conc')conc();
 }
-const fc=f=>{const d=el('div','cf');if(/^fotos\/(conc\/)?[\w-]+\.jpg$/.test(f||'')){const i=el('img');i.alt='';i.loading='lazy';i.src=f;d.append(i)}return d};
+const fc=f=>{const d=el('div','cf');if(/^fotos\/(conc\/)?[\w-]+\.jpg$/.test(f||'')){const i=el('img');i.alt='';i.loading='lazy';i.src=f+(f.includes('/conc/')&&C?'?v='+encodeURIComponent(String(C.atualizado).slice(0,10)):'');d.append(i)}return d}; // fotos dos concorrentes mudam todo dia
 const vendidos=v=>(v>=1e3?nf(Math.floor(v/100)/10,v<1e4?1:0).replace(/,0$/,'')+' mil':nf(v))+' vendidos';
 function conc(){
   if(!C||!Array.isArray(C.itens)){$('cquando').textContent='';return $('lconc').replaceChildren(el('li','cp mut','Ainda sem dados dos concorrentes.'))}
